@@ -27,7 +27,10 @@ jobs:
           xcrun --find $TOOL >/dev/null 2>&1 || TOOL=safari-web-extension-converter
           xcrun $TOOL extension --ios-only --swift --copy-resources --no-open --no-prompt --force \
             --app-name "$APP_NAME" --bundle-identifier "$BUNDLE_ID" --project-location build/xc
-          grep -rh "PRODUCT_BUNDLE_IDENTIFIER" build/xc --include=project.pbxproj | sort -u
+          # the packager derives the app ID from the app name (net.o3l.Preisfilter) but the extension ID from BUNDLE_ID: align them
+          PBX=$(find build/xc -name project.pbxproj | head -n 1)
+          sed -i '' -E "s/PRODUCT_BUNDLE_IDENTIFIER = [^;]*\.Extension;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID.Extension;/; s/PRODUCT_BUNDLE_IDENTIFIER = [^;.]+\.[^;.]+\.[^;.]+;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/" "$PBX"
+          grep -h "PRODUCT_BUNDLE_IDENTIFIER" "$PBX" | sort -u
       - name: Unsignierter Build
         run: |
           PROJ=$(find build/xc -maxdepth 3 -name "*.xcodeproj" | head -n 1)
