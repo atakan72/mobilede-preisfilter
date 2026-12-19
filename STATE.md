@@ -20,11 +20,12 @@ Private Browser-Erweiterung: bei mobile.de nur Inserate mit „Sehr guter Preis�
 - Handy-Breite (390 px, Desktop-Browser): dieselben Karten und Labels, der Code passt. Ein vorgetäuschtes iPhone wird von mobile.de geblockt; das bewusst nicht umgangen.
 
 ## iOS (19.12.)
-- Atakan will eine echte Safari-Erweiterung, gebaut in Codemagic als Ad-hoc-IPA, ohne TestFlight. Userscripts-App lehnt er ab.
-- `codemagic.yaml`: das Xcode-Projekt wird im Build erzeugt (`safari-web-extension-packager`). Signiert wird per CLI je Bundle-ID (App + `.Extension`, `--strict-match-identifier`).
-- Falle: Ein neues Ad-hoc-Profil enthält nur die Geräte, die beim Erstellen registriert sind. Das iPhone muss also vor dem ersten Build registriert sein.
-- Der Build ist noch nicht gelaufen. Die Pfad- und Schema-Namen des erzeugten Projekts sind Annahmen, das Build-Log klärt sie.
+- Atakan will eine echte Safari-Erweiterung über seinen eSign-Server, ohne TestFlight. Codemagic und die Userscripts-App sind verworfen.
+- Seine GitHub-Minuten sind aufgebraucht, deshalb ist das Repo öffentlich (Atakan-OK 19.12.). Öffentliche Repos bauen kostenlos.
+- `ios.yml`: Das Packager-Tool erzeugt das Xcode-Projekt, Build unsigniert, Artefakt `Preisfilter-ios-<Lauf>`. Die App-ID muss angeglichen werden, weil das Tool sie aus dem App-Namen ableitet.
+- Lauf 2 ist grün: 5 Web-Dateien in der .appex, Bundle `net.o3l.preisfilter`.
+- eSign-Server: Repo in `GH_ARTIFACTS` (Commit 5af54b6, nur lokal, kein Remote), Selbsttest ok, Container neu gestartet.
+  Der Preisfilter ist in der Bibliothek als `com.atakan.net.o3l.preisfilter`. App und `.Extension` haben je ein eigenes Profil, gültig bis 2027-12-09.
 
 ## Offen
-- iOS: Bundle-ID, Name des API-Keys in Codemagic, UDID/Registrierung, App in Codemagic anlegen, Installationsweg.
-- Nicht geprüft: Filter in der mobile.de-Oberfläche ändern, ohne dass die Seite neu lädt. Das ist abgedeckt durch die URL-Prüfung alle 500 ms.
+- Atakan: auf dem iPhone installieren, die Erweiterung in den Safari-Einstellungen einschalten und auf dem Gerät testen (Popup, Filter).

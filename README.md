@@ -20,13 +20,10 @@ Falls mobile.de den Parameter einmal abschafft, blendet die Erweiterung alle Ins
 4. Die Erweiterung über das Puzzle-Symbol anpinnen. Im Popup: An/Aus, „Sehr gut“ oder „Gut und besser“.
 
 ## iPhone (Safari)
-Codemagic macht aus dem Ordner `extension` eine kleine iOS-App mit Safari-Erweiterung und baut daraus eine Ad-hoc-IPA (`codemagic.yaml`, Workflow `safari-adhoc`). Ein Mac ist nicht nötig.
-1. Das iPhone muss vor dem ersten Build im Apple-Developer-Konto registriert sein, sonst lässt sich die App nicht installieren.
-2. In Codemagic den Build starten und die IPA herunterladen.
-3. Die IPA installieren, z. B. über Diawi (Link in Safari auf dem iPhone öffnen) oder Sideloadly per USB.
-4. Auf dem iPhone unter Einstellungen → Apps → Safari → Erweiterungen „Preisfilter“ einschalten und für suchen.mobile.de erlauben.
-
-Das Ad-hoc-Profil läuft nach einem Jahr ab. Dann einfach neu bauen.
+Bei jedem Push auf `extension/**` baut GitHub Actions (`.github/workflows/ios.yml`) eine unsignierte IPA. Das Repo ist öffentlich, die Mac-Runner kosten also nichts. Das Ergebnis ist das Artefakt `Preisfilter-ios-<Lauf>`, 90 Tage gültig.
+Der eSign-Server (`GH_ARTIFACTS` in `esign-server/lib.py`) holt die neueste IPA ab, signiert sie mit eigenen Profilen (App und Erweiterung je eines) und meldet Updates per Push.
+1. Auf dem iPhone in der Signieren-App oder auf der Webseite im Tab Apps bei „Preisfilter“ auf Installieren tippen.
+2. Einstellungen → Apps → Safari → Erweiterungen → „Preisfilter“ einschalten und für suchen.mobile.de erlauben.
 
 Icons neu zeichnen: `node tools/make-icons.mjs`.
 
