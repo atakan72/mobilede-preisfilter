@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 260px; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; color: #1d1d1f; background: #fff; }
+  main { padding: 16px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #d2d2d7; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 8px 6px; font: inherit; cursor: pointer; color: #1d1d1f; }
+  .seg button + button { border-left: 1px solid #d2d2d7; }
+  .seg button[aria-pressed="true"] { background: #1d1d1f; color: #fff; }
+  .seg[data-off] { opacity: .4; pointer-events: none; }
+  .switch { position: relative; width: 40px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #d2d2d7; border-radius: 6px; cursor: pointer; transition: background .15s; }
+  .switch span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 4px; transition: transform .15s; }
+  .switch input:checked + span { background: #2e7d32; }
+  .switch input:checked + span::before { transform: translateX(16px); }
+  #status { margin: 0; font-size: 12px; color: #6e6e73; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row">
+    <h1>Preisfilter</h1>
+    <label class="switch" title="An/Aus"><input type="checkbox" id="enabled"><span></span></label>
+  </div>
+  <div class="seg" id="level">
+    <button data-level="sehr_gut">Sehr gut</button>
+    <button data-level="gut">Gut und besser</button>
+  </div>
+  <p id="status"></p>
+</main>
+<script src="config.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

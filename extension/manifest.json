@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "mobile.de Preisfilter",
+  "version": "1.0.0",
+  "description": "Zeigt bei mobile.de nur Inserate mit „Sehr guter Preis“ (oder „Gut und besser“).",
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html", "default_title": "mobile.de Preisfilter" },
+  "content_scripts": [
+    {
+      "matches": ["https://suchen.mobile.de/*"],
+      "js": ["config.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
