@@ -3,8 +3,14 @@
   "name": "mobile.de Preisfilter",
   "version": "1.0.0",
   "description": "Zeigt bei mobile.de nur Inserate mit „Sehr guter Preis“ (oder „Gut und besser“).",
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png", "256": "icons/icon-256.png", "512": "icons/icon-512.png" },
   "permissions": ["storage"],
-  "action": { "default_popup": "popup.html", "default_title": "mobile.de Preisfilter" },
+  "host_permissions": ["https://suchen.mobile.de/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "mobile.de Preisfilter",
+    "default_icon": { "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" }
+  },
   "content_scripts": [
     {
       "matches": ["https://suchen.mobile.de/*"],

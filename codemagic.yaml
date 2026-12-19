@@ -1,0 +1,53 @@
+# iOS: wraps extension/ into a Safari Web Extension app and builds a signed Ad Hoc IPA (no TestFlight).
+# Needs in Codemagic: the App Store Connect API key (Team integrations -> Developer Portal) and an env group
+# "ios_signing" with CERTIFICATE_PRIVATE_KEY. The iPhone must be registered BEFORE the first build:
+# a new Ad Hoc profile contains the devices registered at that moment, an existing one is reused as is.
+workflows:
+  safari-adhoc:
+    name: Safari-Erweiterung (Ad Hoc IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: CHANGE_ME_API_KEY_NAME
+    environment:
+      xcode: latest
+      groups:
+        - ios_signing
+      vars:
+        APP_NAME: Preisfilter
+        BUNDLE_ID: CHANGE_ME.preisfilter
+        # IPHONE_UDID: set in the Codemagic UI to register the device in the same build
+    scripts:
+      - name: Xcode-Projekt aus der Web-Extension erzeugen
+        script: |
+          set -e
+          TOOL=safari-web-extension-packager
+          xcrun --find $TOOL >/dev/null 2>&1 || TOOL=safari-web-extension-converter
+          xcrun $TOOL extension --ios-only --swift --copy-resources --no-open --no-prompt --force \
+            --app-name "$APP_NAME" --bundle-identifier "$BUNDLE_ID" --project-location build/xc
+          grep -rh "PRODUCT_BUNDLE_IDENTIFIER" build/xc --include=project.pbxproj | sort -u
+          # The extension bundle must contain the web files, not only manifest.json.
+          find build/xc -path "*Resources*" -name "content.js" | grep -q . || { echo "content.js fehlt im Projekt"; exit 1; }
+      - name: iPhone registrieren (optional)
+        script: |
+          if [ -n "$IPHONE_UDID" ]; then
+            app-store-connect devices register --name "iPhone Atakan" --udid "$IPHONE_UDID" --platform IOS || true
+          fi
+      - name: Signierung (App + Extension, je eigenes Profil)
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_ADHOC --create --strict-match-identifier
+          app-store-connect fetch-signing-files "$BUNDLE_ID.Extension" --type IOS_APP_ADHOC --create --strict-match-identifier
+          keychain add-certificates
+      - name: IPA bauen
+        script: |
+          set -e
+          PROJ=$(find build/xc -maxdepth 3 -name "*.xcodeproj" | head -1)
+          xcodebuild -list -project "$PROJ"
+          xcode-project use-profiles --project "$PROJ"
+          xcode-project build-ipa --project "$PROJ" --scheme "$APP_NAME"
+          unzip -l build/ios/ipa/*.ipa | grep -E "appex/(content|config|popup)\.js"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log

@@ -19,5 +19,16 @@ Falls mobile.de den Parameter einmal abschafft, blendet die Erweiterung alle Ins
 3. **„Entpackt laden“** klicken und den Ordner `extension` wählen.
 4. Die Erweiterung über das Puzzle-Symbol anpinnen. Im Popup: An/Aus, „Sehr gut“ oder „Gut und besser“.
 
+## iPhone (Safari)
+Codemagic macht aus dem Ordner `extension` eine kleine iOS-App mit Safari-Erweiterung und baut daraus eine Ad-hoc-IPA (`codemagic.yaml`, Workflow `safari-adhoc`). Ein Mac ist nicht nötig.
+1. Das iPhone muss vor dem ersten Build im Apple-Developer-Konto registriert sein, sonst lässt sich die App nicht installieren.
+2. In Codemagic den Build starten und die IPA herunterladen.
+3. Die IPA installieren, z. B. über Diawi (Link in Safari auf dem iPhone öffnen) oder Sideloadly per USB.
+4. Auf dem iPhone unter Einstellungen → Apps → Safari → Erweiterungen „Preisfilter“ einschalten und für suchen.mobile.de erlauben.
+
+Das Ad-hoc-Profil läuft nach einem Jahr ab. Dann einfach neu bauen.
+
+Icons neu zeichnen: `node tools/make-icons.mjs`.
+
 ## Wenn mobile.de etwas ändert
 Alle Annahmen über die Seite stehen in `extension/config.js`: den Parameter, die Seitenadresse, die Inserat-Karten und die Bewertungstexte.
