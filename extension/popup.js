@@ -1,6 +1,10 @@
+const api = globalThis.browser ?? globalThis.chrome; // Safari: promise-based browser.*
 const $enabled = document.getElementById("enabled");
 const $level = document.getElementById("level");
 const $status = document.getElementById("status");
+
+const load = () => Promise.resolve().then(() => api.storage.sync.get(MPF.DEFAULTS)).catch(() => api.storage.local.get(MPF.DEFAULTS)).then((s) => ({ ...MPF.DEFAULTS, ...s }));
+const save = (v) => Promise.resolve().then(() => api.storage.sync.set(v)).catch(() => api.storage.local.set(v));
 
 function render(s) {
   $enabled.checked = s.enabled;
@@ -9,21 +13,22 @@ function render(s) {
 }
 
 async function showStatus() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
-  chrome.tabs.sendMessage(tab.id, "mpf:status", (r) => {
-    if (chrome.runtime.lastError || !r) return void ($status.textContent = "Öffne eine Suche auf mobile.de.");
+  try {
+    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+    const r = tab?.id != null && (await api.tabs.sendMessage(tab.id, "mpf:status"));
+    if (!r) return void ($status.textContent = "Öffne eine Suche auf mobile.de.");
     if (!r.resultPage) return void ($status.textContent = "Keine Ergebnisseite.");
-    const filter = r.urlFilter ? "Filter aktiv" : "Filter nicht in der URL";
-    $status.textContent = `${filter} · ${r.shown} angezeigt` + (r.hidden ? ` · ${r.hidden} ausgeblendet` : "");
-  });
+    $status.textContent = `${r.urlFilter ? "Filter aktiv" : "Filter nicht in der URL"} · ${r.shown} angezeigt` + (r.hidden ? ` · ${r.hidden} ausgeblendet` : "");
+  } catch (e) {
+    $status.textContent = "Öffne eine Suche auf mobile.de.";
+  }
 }
 
-chrome.storage.sync.get(MPF.DEFAULTS, render);
-chrome.storage.onChanged.addListener(() => chrome.storage.sync.get(MPF.DEFAULTS, (s) => (render(s), setTimeout(showStatus, 1500))));
-$enabled.addEventListener("change", () => chrome.storage.sync.set({ enabled: $enabled.checked }));
+load().then(render);
+api.storage.onChanged.addListener(() => load().then((s) => (render(s), setTimeout(showStatus, 1500))));
+$enabled.addEventListener("change", () => save({ enabled: $enabled.checked }));
 $level.addEventListener("click", (e) => {
   const level = e.target.closest("button")?.dataset.level;
-  if (level) chrome.storage.sync.set({ level });
+  if (level) save({ level });
 });
 showStatus();
