@@ -96,13 +96,14 @@
     });
   }
 
+  // Speaks only when something is wrong.
   function report() {
     const url = new URL(location.href);
-    if (!settings.enabled) return toast("aus");
+    if (!settings.enabled) return;
     if (!MPF.isResultPage(url)) return /search/.test(url.pathname) && toast("keine Ergebnisseite (" + url.hostname + url.pathname + ")", 8000);
     filterCards();
-    const ok = sameSet(url.searchParams.getAll(MPF.PARAM), wanted());
-    toast((ok ? "aktiv" : "Filter fehlt in der URL") + " · " + stats.shown + " angezeigt" + (stats.hidden ? " · " + stats.hidden + " ausgeblendet" : ""));
+    if (!sameSet(url.searchParams.getAll(MPF.PARAM), wanted()))
+      toast("Filter fehlt in der URL · " + stats.shown + " angezeigt" + (stats.hidden ? " · " + stats.hidden + " ausgeblendet" : ""), 8000);
   }
 
   // Safari: prefer the promise-based browser.* API; fall back to defaults if storage is unavailable or slow.
