@@ -29,6 +29,9 @@ Private Browser-Erweiterung: bei mobile.de nur Inserate mit „Sehr guter Preis�
 
 - Build 1.0 lief auf dem iPhone nicht: kein Filter, kein mpr. Build 3 (v1.1) bringt `globalThis.MPF`, `browser.*` mit Promise plus Rückfall auf Standardwerte, `*.mobile.de` und eine Statuszeile. Laut Atakan filtert er jetzt auf dem iPhone (19.12.). Welche der drei Änderungen es behoben hat, ist offen.
 
+- Optik (19.12., Atakan wählte aus 3 Varianten): Popup A im iOS-Stil mit Viewport (ohne Viewport war es in Safari verkleinert), Icon „Preisschild grün“ (`tools/icon.svg`, `node tools/make-icons.mjs`), deutsche App-Startseite (`ios/`, wird im Workflow in die Packager-Vorlage eingesetzt). Statuszeile nur bei Problemen.
+- eSign-Server läuft seit 19.12. auf dem Home-Lab (https://esign.lab.o3l.net, Code aus github.com/atakan72/esign-server). Er hat Build 5 selbst geholt und signiert.
+
 ## Offen
-- Statuszeile: Diagnose-Hilfe, eventuell auf „nur bei Problemen“ zurückdrehen.
+- Atakan: Build 5 auf dem iPhone installieren und die Optik ansehen.
 - Idee: eine im Web gespeicherte Suche mit `mpr` in der mobile.de-App testen (Abgleich über das Konto).
