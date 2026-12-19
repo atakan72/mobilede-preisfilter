@@ -1,0 +1,48 @@
+name: ios
+# Unsigned iOS build: extension/ -> Safari Web Extension app -> artifact "Preisfilter-ios-<run>" with the IPA.
+# The esign-server (GH_ARTIFACTS) fetches the newest artifact and signs it with its own profiles.
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      APP_NAME: Preisfilter
+      BUNDLE_ID: net.o3l.preisfilter
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)" && xcodebuild -version
+      - name: Xcode-Projekt aus der Web-Extension
+        run: |
+          TOOL=safari-web-extension-packager
+          xcrun --find $TOOL >/dev/null 2>&1 || TOOL=safari-web-extension-converter
+          xcrun $TOOL extension --ios-only --swift --copy-resources --no-open --no-prompt --force \
+            --app-name "$APP_NAME" --bundle-identifier "$BUNDLE_ID" --project-location build/xc
+          grep -rh "PRODUCT_BUNDLE_IDENTIFIER" build/xc --include=project.pbxproj | sort -u
+      - name: Unsignierter Build
+        run: |
+          PROJ=$(find build/xc -maxdepth 3 -name "*.xcodeproj" | head -n 1)
+          xcodebuild -project "$PROJ" -list
+          xcodebuild -project "$PROJ" -scheme "$APP_NAME" -configuration Release -sdk iphoneos -destination generic/platform=iOS \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build/xcodebuild.log 2>&1 || { grep -E "error:|BUILD FAILED" build/xcodebuild.log | head -n 25; tail -n 25 build/xcodebuild.log; exit 1; }
+      - name: IPA packen und prüfen
+        run: |
+          APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          mkdir -p build/pay/Payload out && cp -R "$APP" build/pay/Payload/
+          (cd build/pay && zip -qry ../../out/Preisfilter.ipa Payload)
+          # the extension must carry the web files, not only manifest.json
+          unzip -l out/Preisfilter.ipa | grep -E "\.appex/(manifest\.json|config\.js|content\.js|popup\.html|popup\.js)$"
+          [ "$(unzip -l out/Preisfilter.ipa | grep -cE '\.appex/(manifest\.json|config\.js|content\.js|popup\.html|popup\.js)$')" = 5 ]
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString"
+      - uses: actions/upload-artifact@v4
+        with: { name: "Preisfilter-ios-${{ github.run_number }}", path: out/Preisfilter.ipa, retention-days: 90 }
