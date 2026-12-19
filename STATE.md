@@ -27,5 +27,8 @@ Private Browser-Erweiterung: bei mobile.de nur Inserate mit „Sehr guter Preis�
 - eSign-Server: Repo in `GH_ARTIFACTS` (Commit 5af54b6, nur lokal, kein Remote), Selbsttest ok, Container neu gestartet.
   Der Preisfilter ist in der Bibliothek als `com.atakan.net.o3l.preisfilter`. App und `.Extension` haben je ein eigenes Profil, gültig bis 2027-12-09.
 
+- Build 1.0 lief auf dem iPhone nicht: kein Filter, kein mpr. Build 3 (v1.1) bringt `globalThis.MPF`, `browser.*` mit Promise plus Rückfall auf Standardwerte, `*.mobile.de` und eine Statuszeile. Laut Atakan filtert er jetzt auf dem iPhone (19.12.). Welche der drei Änderungen es behoben hat, ist offen.
+
 ## Offen
-- Atakan: auf dem iPhone installieren, die Erweiterung in den Safari-Einstellungen einschalten und auf dem Gerät testen (Popup, Filter).
+- Statuszeile: Diagnose-Hilfe, eventuell auf „nur bei Problemen“ zurückdrehen.
+- Idee: eine im Web gespeicherte Suche mit `mpr` in der mobile.de-App testen (Abgleich über das Konto).
