@@ -4,7 +4,7 @@ name: ios
 on:
   push:
     branches: [main]
-    paths: ["extension/**", ".github/workflows/ios.yml"]
+    paths: ["extension/**", "ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,31 @@ jobs:
           PBX=$(find build/xc -name project.pbxproj | head -n 1)
           sed -i '' -E "s/PRODUCT_BUNDLE_IDENTIFIER = [^;]*\.Extension;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID.Extension;/; s/PRODUCT_BUNDLE_IDENTIFIER = [^;.]+\.[^;.]+\.[^;.]+;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/" "$PBX"
           grep -h "PRODUCT_BUNDLE_IDENTIFIER" "$PBX" | sort -u
+      - name: App-Startseite und App-Icon
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, re, shutil
+          find = lambda p: glob.glob("build/xc/**/" + p, recursive=True)
+          main, style, icon, sets = find("Main.html"), find("Style.css"), find("Icon.png"), find("AppIcon.appiconset")
+          print("Main", main, "Style", style, "Icon", icon, "AppIcon", sets)
+          assert main and style and sets, "Vorlage des Packagers hat sich geändert"
+          body = open("ios/app-body.html", encoding="utf-8").read()
+          for m in main:
+              h = open(m, encoding="utf-8").read()
+              src = re.search(r'<img[^>]*src="([^"]+)"', h)
+              h = re.sub(r"<body[^>]*>.*</body>", lambda _: "<body>" + body.replace("ICON_SRC", src[1] if src else "../Icon.png") + "</body>", h, flags=re.S)
+              open(m, "w", encoding="utf-8").write(h)
+          for s in style:
+              open(s, "a", encoding="utf-8").write("\n" + open("ios/app.css", encoding="utf-8").read())
+          for i in icon:
+              shutil.copy("ios/AppIcon-1024.png", i)
+          for d in sets:
+              for f in os.listdir(d):
+                  os.remove(os.path.join(d, f))
+              shutil.copy("ios/AppIcon-1024.png", os.path.join(d, "AppIcon-1024.png"))
+              json.dump({"images": [{"filename": "AppIcon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
+                         "info": {"author": "xcode", "version": 1}}, open(os.path.join(d, "Contents.json"), "w"))
+          EOF
       - name: Unsignierter Build
         run: |
           PROJ=$(find build/xc -maxdepth 3 -name "*.xcodeproj" | head -n 1)

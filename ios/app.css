@@ -1,0 +1,14 @@
+/* Appended to the packager's Style.css: own start screen in the popup's iOS style. */
+:root { color-scheme: light dark; --bg: #f2f2f7; --card: #fff; --text: #000; --sub: #6e6e73; --sep: #c6c6c8; --green: #1aa64f; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --text: #fff; --sub: #98989f; --sep: #38383a; --green: #34c759; } }
+html, body { margin: 0; height: 100%; background: var(--bg) !important; }
+body { display: flex !important; align-items: center; justify-content: center; color: var(--text); font: 17px/1.35 -apple-system, system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
+.mpf { width: 100%; max-width: 420px; padding: 32px 20px; display: grid; justify-items: center; text-align: center; gap: 8px; }
+.mpf-icon { width: 108px; height: 108px; border-radius: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.18); margin-bottom: 12px; }
+.mpf h1 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -.02em; }
+.mpf-sub { margin: 0 0 20px; color: var(--sub); }
+.mpf-steps { list-style: none; margin: 0; padding: 0; width: 100%; background: var(--card); border-radius: 10px; text-align: left; }
+.mpf-steps li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; }
+.mpf-steps li + li { border-top: .5px solid var(--sep); }
+.mpf-steps span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 600; font-size: 15px; display: grid; place-items: center; }
